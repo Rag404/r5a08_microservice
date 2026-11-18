@@ -24,7 +24,7 @@ services:
 
   ms-location:
     build: ./ms-location
-    networks: [gateway-net, internal-net, location-db-net]
+    networks: [gateway-net, internal-net, location-db-net, backend]
     environment:
       SERVER_PORT: 8082
       DB_HOST: location-db
@@ -33,6 +33,20 @@ services:
       DB_NAME: location_database
       MS_USER_HOST: ms-user
       MS_USER_GRPC_PORT: 9090
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      - kafka
+
+  ms-proximity-detection:
+    build: ./ms-proximity-detection
+    networks: [ backend, redis-net ]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - kafka
+      - redis
 
   user-db:
     image: postgres:16
@@ -49,6 +63,13 @@ services:
       POSTGRES_DB: location_database
       POSTGRES_USER: root
       POSTGRES_PASSWORD: password
+
+  redis:
+    image: redis:7
+    container_name: redis
+    networks: [ redis-net ]
+    volumes:
+      - redis-data:/data
   
   kafka:
     image: apache/kafka:4.2.2
@@ -64,11 +85,13 @@ services:
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # sans cette variable Kafka ecrit dans /tmp/kraft-combined-logs et le volume ne sert a rien
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
     ports:
     - "9092:9092"
     volumes:
-      - ./kafka_data:/var/lib/kafka/data
+      - kafka-data:/var/lib/kafka/data
 
 networks:
   gateway-net:
@@ -76,3 +99,8 @@ networks:
   user-db-net:
   location-db-net:
   backend:
+  redis-net:
+
+volumes:
+  kafka-data:
+  redis-data:
