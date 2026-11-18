@@ -1,0 +1,24 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          discovery:
+            locator:
+              enabled: true
+              lowerCaseServiceId: true
+          routes:
+            - id: ms-user-route
+              uri: http://${MS_USER_HOST:localhost}:${MS_USER_PORT:8081}
+              predicates:
+                - Path=/users/**
+
+            - id: ms-location-route
+              uri: http://${MS_LOCATION_HOST:localhost}:${MS_LOCATION_PORT:8082}
+              predicates:
+                - Path=/locations/**

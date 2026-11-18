@@ -1,0 +1,78 @@
+services:
+  api-gateway:
+    build: ./api-gateway
+    networks: [gateway-net]
+    environment:
+      MS_USER_HOST: ms-user
+      MS_USER_PORT: 8081
+      MS_LOCATION_HOST: ms-location
+      MS_LOCATION_PORT: 8082
+    ports:
+      - "8079:8080"
+
+  ms-user:
+    build: ./ms-user
+    networks: [gateway-net, internal-net, user-db-net]
+    environment:
+      SERVER_PORT: 8081
+      DB_HOST: user-db
+      DB_USER: root
+      DB_PASSWORD: password
+      DB_NAME: user_database
+    ports:
+      - "9090:9090"
+
+  ms-location:
+    build: ./ms-location
+    networks: [gateway-net, internal-net, location-db-net]
+    environment:
+      SERVER_PORT: 8082
+      DB_HOST: location-db
+      DB_USER: root
+      DB_PASSWORD: password
+      DB_NAME: location_database
+      MS_USER_HOST: ms-user
+      MS_USER_GRPC_PORT: 9090
+
+  user-db:
+    image: postgres:16
+    networks: [user-db-net]
+    environment:
+      POSTGRES_DB: user_database
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+
+  location-db:
+    image: postgres:16
+    networks: [location-db-net]
+    environment:
+      POSTGRES_DB: location_database
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+  
+  kafka:
+    image: apache/kafka:4.2.2
+    container_name: kafka
+    networks: [backend]
+    environment:
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_NODE_ID: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    ports:
+    - "9092:9092"
+    volumes:
+      - ./kafka_data:/var/lib/kafka/data
+
+networks:
+  gateway-net:
+  internal-net:
+  user-db-net:
+  location-db-net:
+  backend:
