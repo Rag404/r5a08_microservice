@@ -21,8 +21,12 @@ done
 docker exec kafka /opt/kafka/bin/kafka-topics.sh --list --bootstrap-server kafka:9092
 
 echo "4/4 Règle d'éloignement de test : utilisateurs 1 et 2 à au moins 500 m"
-docker exec redis redis-cli HSET rules:user:1 2 500 >/dev/null
-docker exec redis redis-cli HSET rules:user:2 1 500 >/dev/null
+# Format du sujet : Set restricted:users:{id} + String restricted:threshold:{id}:{autreId}
+# (règle posée dans les deux sens pour que le déplacement de l'un comme de l'autre soit contrôlé)
+docker exec redis redis-cli SADD restricted:users:1 2 >/dev/null
+docker exec redis redis-cli SADD restricted:users:2 1 >/dev/null
+docker exec redis redis-cli SET restricted:threshold:1:2 500 >/dev/null
+docker exec redis redis-cli SET restricted:threshold:2:1 500 >/dev/null
 
 echo
 echo "Prêt ! API Gateway : http://localhost:8079"

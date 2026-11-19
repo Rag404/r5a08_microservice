@@ -5,20 +5,18 @@ import java.time.Instant;
 /**
  * Événement métier publié sur le topic {@code proximity.violation.detected}
  * lorsque deux utilisateurs soumis à une règle d'éloignement sont trop proches.
+ * <pre>
+ * { "userId": "123", "otherUserId": "456", "distance": 85, "threshold": 100, "timestamp": "2026-01-10T10:15:31Z" }
+ * </pre>
+ *
+ * @param distance  distance mesurée en mètres
+ * @param threshold distance minimale à respecter en mètres
+ * @param timestamp instant de la détection
  */
 public record ProximityViolationEvent(
 		String userId,
 		String otherUserId,
-		double distanceMeters,
-		double minDistanceMeters,
-		Position userPosition,
-		Position otherUserPosition,
-		Instant detectedAt) {
-
-	public record Position(double latitude, double longitude, Instant timestamp) {
-
-		public static Position of(LocationUpdatedEvent location) {
-			return new Position(location.latitude(), location.longitude(), location.timestamp());
-		}
-	}
+		double distance,
+		double threshold,
+		Instant timestamp) {
 }
