@@ -1,5 +1,4 @@
 target
 .idea
 .vscode
-kafka_data
 .mvn.env
