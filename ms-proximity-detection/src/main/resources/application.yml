@@ -23,3 +23,6 @@ app:
     topics:
       location-updated: user.location.updated
       violation-detected: proximity.violation.detected
+  redis:
+    # Règles stockées sous forme de hash : rules:user:<userId>  ->  { <autreUserId> : <distanceMinEnMetres> }
+    rules-key-prefix: "rules:user:"

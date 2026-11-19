@@ -3,7 +3,7 @@ package iut.r5a08.ms_proximity_detection.service;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import iut.r5a08.ms_proximity_detection.event.LocationUpdatedEvent;
 import iut.r5a08.ms_proximity_detection.event.ProximityViolationEvent;
+import iut.r5a08.ms_proximity_detection.event.ProximityViolationEvent.Position;
 import iut.r5a08.ms_proximity_detection.kafka.ViolationPublisher;
 
 @Service
@@ -42,34 +43,26 @@ public class ProximityDetectionService {
 			return List.of();
 		}
 
+		Map<String, Double> rules = ruleRepository.findRulesFor(location.userId());
 		List<ProximityViolationEvent> violations = new ArrayList<>();
 
-		for (String otherUserId : ruleRepository.getRestrictedUsers(location.userId())) {
-			Double threshold = ruleRepository.getThreshold(location.userId(), otherUserId);
-			if (threshold == null) {
-				log.warn("Aucun seuil défini entre {} et {} : règle ignorée", location.userId(), otherUserId);
-				continue;
-			}
-			Optional<LocationUpdatedEvent> other = locationStore.get(otherUserId);
-			if (other.isEmpty()) {
-				continue;
-			}
-
+		rules.forEach((otherUserId, minDistance) -> locationStore.get(otherUserId).ifPresent(other -> {
 			double distance = GeoUtils.distanceMeters(
 					location.latitude(), location.longitude(),
-					other.get().latitude(), other.get().longitude());
+					other.latitude(), other.longitude());
 
-			if (distance < threshold) {
+			if (distance < minDistance) {
 				ProximityViolationEvent violation = new ProximityViolationEvent(
 						location.userId(), otherUserId,
-						Math.round(distance * 10) / 10.0, threshold,
+						distance, minDistance,
+						Position.of(location), Position.of(other),
 						Instant.now());
-				log.info("Violation : {} est à {} m de {} (seuil {} m)",
-						location.userId(), violation.distance(), otherUserId, threshold);
+				log.info("Violation : {} est à {} m de {} (minimum {} m)",
+						location.userId(), Math.round(distance), otherUserId, minDistance);
 				violationPublisher.publish(violation);
 				violations.add(violation);
 			}
-		}
+		}));
 
 		return violations;
 	}
