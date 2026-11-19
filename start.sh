@@ -8,21 +8,21 @@ echo "1/4 Démarrage des conteneurs..."
 docker compose up -d --build
 
 echo "2/4 Attente de Kafka..."
-until docker exec kafka /opt/kafka/bin/kafka-topics.sh --list --bootstrap-server kafka:9092 >/dev/null 2>&1; do
+until docker exec kafka sh -c "/opt/kafka/bin/kafka-topics.sh --list --bootstrap-server kafka:9092 >/dev/null 2>&1"; do
   sleep 2
 done
 
 echo "3/4 Création des topics (ignorée s'ils existent déjà)..."
 for topic in user.location.updated proximity.violation.detected; do
-  docker exec kafka /opt/kafka/bin/kafka-topics.sh --create --if-not-exists \
-    --topic "$topic" --bootstrap-server kafka:9092 \
-    --partitions 1 --replication-factor 1 2>/dev/null
+  docker exec kafka sh -c "/opt/kafka/bin/kafka-topics.sh --create --if-not-exists \
+    --topic \"$topic\" --bootstrap-server kafka:9092 \
+    --partitions 1 --replication-factor 1 2>/dev/null"
 done
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --list --bootstrap-server kafka:9092
+docker exec kafka sh -c "/opt/kafka/bin/kafka-topics.sh --list --bootstrap-server kafka:9092"
 
 echo "4/4 Règle d'éloignement de test : utilisateurs 1 et 2 à au moins 500 m"
-docker exec redis redis-cli HSET rules:user:1 2 500 >/dev/null
-docker exec redis redis-cli HSET rules:user:2 1 500 >/dev/null
+docker exec redis sh -c "redis-cli HSET rules:user:1 2 500 >/dev/null"
+docker exec redis sh -c "redis-cli HSET rules:user:2 1 500 >/dev/null"
 
 echo
 echo "Prêt ! API Gateway : http://localhost:8079"
