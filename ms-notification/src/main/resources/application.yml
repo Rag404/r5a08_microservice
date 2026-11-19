@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: ms-notification
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ms-notification
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+  # Serveur SMTP : Mailpit en local par défaut, remplaçable par Mailtrap/Gmail via les variables d'environnement
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+
+app:
+  kafka:
+    topics:
+      violation-detected: proximity.violation.detected
+  notification:
+    from: ${MAIL_FROM:alertes@r5a08.local}
+    admin-email: ${ADMIN_EMAIL:admin@r5a08.local}

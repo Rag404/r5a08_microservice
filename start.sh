@@ -31,3 +31,4 @@ docker exec redis redis-cli SET restricted:threshold:2:1 500 >/dev/null
 echo
 echo "Prêt ! API Gateway : http://localhost:8079"
 echo "Voir les violations : ./violations.sh"
+echo "Emails reçus (Mailpit) : http://localhost:8025"

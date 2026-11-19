@@ -45,6 +45,32 @@ services:
       - kafka
       - redis
 
+  ms-notification:
+    build: ./ms-notification
+    networks: [ backend ]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      # Mailpit par défaut ; pour un vrai SMTP (Mailtrap, Gmail...), surcharger ces variables
+      # dans un fichier .env non commité (SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD...)
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@r5a08.local}
+    depends_on:
+      - kafka
+      - mailpit
+
+  # Faux serveur SMTP : capture les emails, consultables sur http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: mailpit
+    networks: [ backend ]
+    ports:
+      - "8025:8025"
+
   user-db:
     image: postgres:16
     networks: [user-db-net]
