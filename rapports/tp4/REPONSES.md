@@ -1,0 +1,42 @@
+1. Quel problème l’architecture hexagonale cherche-t-elle à résoudre ? Donnez un exemple de code « non hexagonal » qui illustre ce problème.
+
+Elle cherche à résoudre le couplage entre le domaine et le reste de l'architecture. Contrairement à une architecture classique, le domaine n'a pas de dépendances vers les adaptateurs, ce qui permet de le tester et de le faire évoluer indépendamment. Il définit des ports (interfaces) que les adaptateurs implémentent, et le domaine ne connaît pas les détails de l'implémentation des adaptateurs.
+
+
+2. Définissez avec vos mots : domaine, port, adaptateur.
+
+Domaine : Partie de l'architecture qui contient la logique métier de l'application. Il ne dépend d'aucun framework ou infrastructure spécifique.
+
+Port : Interface exposée par le domaine pour permettre aux adaptateurs de communiquer avec lui.
+
+Adaptateur : Composant qui implémente un port pour communiquer avec le domaine.
+
+
+3. Les ports ne jouent pas tous le même rôle : certains permettent à l’extérieur (un utilisateur, un autre système) de solliciter le domaine ; d’autres permettent au domaine d’accéder à ce dont il a besoin (stockage, envoi de messages). Pour chacune de ces deux sortes de ports, qui définit l’interface, qui l’implémente, qui l’appelle ? Donnez un exemple de chaque sorte, tiré de la vidéo.
+
+_Vocabulaire_ : selon les auteurs, ces deux sortes de ports s’appellent ports primaires et secondaires, driving et driven, ou encore API et SPI. Dans la suite de ce TP, on parle de ports primaires et secondaires.
+
+Les API sont définis et implémentés par le domaine. Exemple : `AssembleAFleet` dans la vidéo, qui est utilisé par le `Controller`.
+
+Les SPI sont aussi définis par le domaine, mais implémentés par les adaptateurs. Exemple : `StarShipInventory` dans la vidéo, qui est implémenté par le `SWAPIClient` pour accéder à la base de données.
+
+
+4. Dans quel sens vont les dépendances entre le domaine et les adaptateurs ? Quel principe SOLID cela met-il en œuvre ?
+
+Ce sont toujours les adaptateurs qui dépendent du domaine, et pas l'inverse. Cela met en œuvre le principe de l'inversion des dépendances (Dependency Inversion Principle) du SOLID, qui stipule que les modules de haut niveau ne doivent pas dépendre des modules de bas niveau, mais tous deux doivent dépendre d'abstractions.
+
+
+5. Comment teste-t-on le domaine dans ce style d’architecture ? Pourquoi ces tests sont-ils rapides et stables ?
+
+On teste le domaine en isolant les ports et en utilisant des mocks pour les adaptateurs. Ces tests sont rapides et stables, car ils n'ont pas besoin de la vraie infrastructure.
+
+
+6. Relevez deux pratiques montrées dans la vidéo que vous appliquerez dans ce TP, et une
+   limite ou un coût de cette architecture.
+
+Pratiques :
+- Utilisation de ports pour séparer la logique métier de l'infrastructure.
+- Utilisation de mocks pour tester le domaine.
+
+Limites :
+- Demande plus de code pour définir toutes les interfaces, ce qui peut demander plus de temps et apporte de la complexité.
