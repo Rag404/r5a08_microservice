@@ -1,39 +1,64 @@
 package iut.r5a08.ms_proximity_detection.domain.service;
 
+import java.time.Clock;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 
 import iut.r5a08.ms_proximity_detection.domain.model.Position;
 import iut.r5a08.ms_proximity_detection.domain.model.ProximityRule;
 import iut.r5a08.ms_proximity_detection.domain.model.Violation;
+import iut.r5a08.ms_proximity_detection.domain.port.in.DetectProximityUseCase;
+import iut.r5a08.ms_proximity_detection.domain.port.out.PositionStore;
+import iut.r5a08.ms_proximity_detection.domain.port.out.ProximityRules;
+import iut.r5a08.ms_proximity_detection.domain.port.out.ViolationPublisher;
 
 /**
- * Algorithme de détection des violations, en Java pur.
- * <p>
- * Pour l'instant il reçoit les règles et l'accès aux positions en paramètres ;
- * il passera par les ports à l'exercice 4.
+ * Algorithme de détection des violations. Ne dépend que du modèle et des ports.
  */
-public class ProximityDetector {
+public class ProximityDetector implements DetectProximityUseCase {
 
-	public List<Violation> detect(Position position, List<ProximityRule> rules,
-			Function<String, Optional<Position>> lastKnown, Instant detectedAt) {
-		List<Violation> violations = new ArrayList<>();
-		for (ProximityRule rule : rules) {
+	private final ProximityRules rules;
+	private final PositionStore positions;
+	private final ViolationPublisher publisher;
+	private final Clock clock;
+
+	public ProximityDetector(ProximityRules rules, PositionStore positions, ViolationPublisher publisher) {
+		this(rules, positions, publisher, Clock.systemUTC());
+	}
+
+	/** @param clock horloge utilisée pour dater les violations (fixable dans les tests) */
+	public ProximityDetector(ProximityRules rules, PositionStore positions, ViolationPublisher publisher,
+			Clock clock) {
+		this.rules = rules;
+		this.positions = positions;
+		this.publisher = publisher;
+		this.clock = clock;
+	}
+
+	/**
+	 * Mémorise la position, sauf si elle est plus ancienne que la dernière connue,
+	 * puis vérifie chaque règle d'éloignement portée par l'utilisateur.
+	 */
+	@Override
+	public void onPositionUpdated(Position position) {
+		Optional<Position> current = positions.lastKnown(position.userId());
+		if (current.isPresent() && position.isOlderThan(current.get())) {
+			return;
+		}
+		positions.save(position);
+
+		for (ProximityRule rule : rules.rulesFor(position.userId())) {
 			if (!rule.hasThreshold()) {
 				continue;
 			}
-			Optional<Position> other = lastKnown.apply(rule.otherUserId());
+			Optional<Position> other = positions.lastKnown(rule.otherUserId());
 			if (other.isEmpty()) {
 				continue;
 			}
 			double distance = position.distanceTo(other.get());
 			if (rule.isViolatedAt(distance)) {
-				violations.add(Violation.of(rule, distance, detectedAt));
+				publisher.publish(Violation.of(rule, distance, Instant.now(clock)));
 			}
 		}
-		return violations;
 	}
 }
