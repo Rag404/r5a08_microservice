@@ -1,45 +1,36 @@
 package iut.r5a08.ms_proximity_detection.domain.service;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 import iut.r5a08.ms_proximity_detection.adapters.spi.memory.InMemoryPositionStore;
 import iut.r5a08.ms_proximity_detection.domain.model.Position;
 import iut.r5a08.ms_proximity_detection.domain.model.ProximityRule;
 import iut.r5a08.ms_proximity_detection.domain.model.Violation;
-import iut.r5a08.ms_proximity_detection.domain.port.spi.ProximityRules;
-import iut.r5a08.ms_proximity_detection.domain.port.spi.ViolationPublisher;
 
 /**
- * Reprise des tests de l'ancien ProximityDetectionService sur ProximityDetector
- * (à réécrire avec des fakes à l'exercice 7).
+ * Tests de ProximityDetector avec des doublures écrites à la main.
  */
 class ProximityDetectorTest {
 
-	private ProximityRules rules;
-	private ViolationPublisher publisher;
+	private FakeProximityRules rules;
+	private FakeViolationPublisher publisher;
 	private ProximityDetector detector;
 
 	@BeforeEach
 	void setUp() {
-		rules = mock(ProximityRules.class);
-		publisher = mock(ViolationPublisher.class);
+		rules = new FakeProximityRules();
+		publisher = new FakeViolationPublisher();
 		detector = new ProximityDetector(rules, new InMemoryPositionStore(), publisher);
 	}
 
 	private void givenRule(String userId, String otherUserId, Double threshold) {
-		when(rules.rulesFor(userId)).thenReturn(List.of(new ProximityRule(userId, otherUserId, threshold)));
+		rules.addRule(new ProximityRule(userId, otherUserId, threshold));
 	}
 
 	private static Position position(String userId, double lat, double lon, String timestamp) {
@@ -52,14 +43,14 @@ class ProximityDetectorTest {
 		detector.onPositionUpdated(position("456", 47.2190, -1.5540, "2026-01-10T10:15:00Z"));
 		detector.onPositionUpdated(position("123", 47.2184, -1.5536, "2026-01-10T10:15:30Z"));
 
-		verify(publisher, never()).publish(any());
+		assertTrue(publisher.violations().isEmpty());
 	}
 
 	@Test
 	void distanceNantesParisEnvironDe340km() {
 		double d = new Position("1", 47.2184, -1.5536, null)
 				.distanceTo(new Position("2", 48.8566, 2.3522, null));
-		assertThat(d).isBetween(335_000.0, 345_000.0);
+		assertTrue(d >= 335_000.0 && d <= 345_000.0);
 	}
 
 	@Test
@@ -68,11 +59,11 @@ class ProximityDetectorTest {
 		detector.onPositionUpdated(position("456", 47.2190, -1.5540, "2026-01-10T10:15:00Z"));
 		detector.onPositionUpdated(position("123", 47.2184, -1.5536, "2026-01-10T10:15:30Z"));
 
-		ArgumentCaptor<Violation> captor = ArgumentCaptor.forClass(Violation.class);
-		verify(publisher).publish(captor.capture());
-		assertThat(captor.getValue().otherUserId()).isEqualTo("456");
-		assertThat(captor.getValue().distance()).isLessThan(500);
-		assertThat(captor.getValue().threshold()).isEqualTo(500.0);
+		assertEquals(1, publisher.violations().size());
+		Violation violation = publisher.violations().get(0);
+		assertEquals("456", violation.otherUserId());
+		assertTrue(violation.distance() < 500);
+		assertEquals(500.0, violation.threshold());
 	}
 
 	@Test
@@ -81,7 +72,7 @@ class ProximityDetectorTest {
 		detector.onPositionUpdated(position("456", 48.8566, 2.3522, "2026-01-10T10:15:00Z"));
 		detector.onPositionUpdated(position("123", 47.2184, -1.5536, "2026-01-10T10:15:30Z"));
 
-		verify(publisher, never()).publish(any());
+		assertTrue(publisher.violations().isEmpty());
 	}
 
 	@Test
@@ -92,6 +83,6 @@ class ProximityDetectorTest {
 
 		// message en retard : ne doit ni écraser la position ni déclencher de violation
 		detector.onPositionUpdated(position("123", 47.2184, -1.5536, "2026-01-10T10:10:00Z"));
-		verify(publisher, never()).publish(any());
+		assertTrue(publisher.violations().isEmpty());
 	}
 }
