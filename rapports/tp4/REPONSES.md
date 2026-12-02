@@ -1,3 +1,5 @@
+## Exercice 1
+
 1. Quel problème l’architecture hexagonale cherche-t-elle à résoudre ? Donnez un exemple de code « non hexagonal » qui illustre ce problème.
 
 Elle cherche à résoudre le couplage entre le domaine et le reste de l'architecture. Contrairement à une architecture classique, le domaine n'a pas de dépendances vers les adaptateurs, ce qui permet de le tester et de le faire évoluer indépendamment. Il définit des ports (interfaces) que les adaptateurs implémentent, et le domaine ne connaît pas les détails de l'implémentation des adaptateurs.
