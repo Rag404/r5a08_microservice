@@ -1,4 +1,4 @@
-package iut.r5a08.ms_proximity_detection.domain.port.in;
+package iut.r5a08.ms_proximity_detection.domain.port.api;
 
 import iut.r5a08.ms_proximity_detection.domain.model.Position;
 

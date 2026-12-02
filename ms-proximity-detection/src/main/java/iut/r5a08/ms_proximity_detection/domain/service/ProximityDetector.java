@@ -7,10 +7,10 @@ import java.util.Optional;
 import iut.r5a08.ms_proximity_detection.domain.model.Position;
 import iut.r5a08.ms_proximity_detection.domain.model.ProximityRule;
 import iut.r5a08.ms_proximity_detection.domain.model.Violation;
-import iut.r5a08.ms_proximity_detection.domain.port.in.DetectProximityUseCase;
-import iut.r5a08.ms_proximity_detection.domain.port.out.PositionStore;
-import iut.r5a08.ms_proximity_detection.domain.port.out.ProximityRules;
-import iut.r5a08.ms_proximity_detection.domain.port.out.ViolationPublisher;
+import iut.r5a08.ms_proximity_detection.domain.port.api.DetectProximityUseCase;
+import iut.r5a08.ms_proximity_detection.domain.port.spi.PositionStore;
+import iut.r5a08.ms_proximity_detection.domain.port.spi.ProximityRules;
+import iut.r5a08.ms_proximity_detection.domain.port.spi.ViolationPublisher;
 
 /**
  * Algorithme de détection des violations. Ne dépend que du modèle et des ports.

@@ -1,4 +1,4 @@
-package iut.r5a08.ms_proximity_detection.adapters.out.kafka;
+package iut.r5a08.ms_proximity_detection.adapters.spi.kafka;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,7 +7,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 import iut.r5a08.ms_proximity_detection.domain.model.Violation;
-import iut.r5a08.ms_proximity_detection.domain.port.out.ViolationPublisher;
+import iut.r5a08.ms_proximity_detection.domain.port.spi.ViolationPublisher;
 import tools.jackson.databind.ObjectMapper;
 
 /**

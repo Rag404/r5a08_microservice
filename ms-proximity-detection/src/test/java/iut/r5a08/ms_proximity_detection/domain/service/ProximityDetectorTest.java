@@ -14,12 +14,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import iut.r5a08.ms_proximity_detection.adapters.out.memory.InMemoryPositionStore;
+import iut.r5a08.ms_proximity_detection.adapters.spi.memory.InMemoryPositionStore;
 import iut.r5a08.ms_proximity_detection.domain.model.Position;
 import iut.r5a08.ms_proximity_detection.domain.model.ProximityRule;
 import iut.r5a08.ms_proximity_detection.domain.model.Violation;
-import iut.r5a08.ms_proximity_detection.domain.port.out.ProximityRules;
-import iut.r5a08.ms_proximity_detection.domain.port.out.ViolationPublisher;
+import iut.r5a08.ms_proximity_detection.domain.port.spi.ProximityRules;
+import iut.r5a08.ms_proximity_detection.domain.port.spi.ViolationPublisher;
 
 /**
  * Reprise des tests de l'ancien ProximityDetectionService sur ProximityDetector

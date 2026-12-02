@@ -1,4 +1,4 @@
-package iut.r5a08.ms_proximity_detection.adapters.out.redis;
+package iut.r5a08.ms_proximity_detection.adapters.spi.redis;
 
 import java.util.List;
 import java.util.Set;
@@ -9,7 +9,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import iut.r5a08.ms_proximity_detection.domain.model.ProximityRule;
-import iut.r5a08.ms_proximity_detection.domain.port.out.ProximityRules;
+import iut.r5a08.ms_proximity_detection.domain.port.spi.ProximityRules;
 
 /**
  * Adaptateur secondaire : lit les règles d'éloignement dans Redis.

@@ -1,4 +1,4 @@
-package iut.r5a08.ms_proximity_detection.adapters.in.kafka;
+package iut.r5a08.ms_proximity_detection.adapters.api.kafka;
 
 import java.time.Instant;
 

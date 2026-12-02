@@ -1,4 +1,4 @@
-package iut.r5a08.ms_proximity_detection.domain.port.out;
+package iut.r5a08.ms_proximity_detection.domain.port.spi;
 
 import java.util.List;
 

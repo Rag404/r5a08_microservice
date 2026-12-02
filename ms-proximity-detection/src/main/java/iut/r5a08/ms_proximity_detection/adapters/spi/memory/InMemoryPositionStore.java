@@ -1,4 +1,4 @@
-package iut.r5a08.ms_proximity_detection.adapters.out.memory;
+package iut.r5a08.ms_proximity_detection.adapters.spi.memory;
 
 import java.util.Map;
 import java.util.Optional;
@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
 import iut.r5a08.ms_proximity_detection.domain.model.Position;
-import iut.r5a08.ms_proximity_detection.domain.port.out.PositionStore;
+import iut.r5a08.ms_proximity_detection.domain.port.spi.PositionStore;
 
 /** Adaptateur secondaire : dernières positions connues, conservées en mémoire. */
 @Component

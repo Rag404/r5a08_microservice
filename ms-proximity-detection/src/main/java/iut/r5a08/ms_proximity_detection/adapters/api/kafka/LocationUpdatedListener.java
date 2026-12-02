@@ -1,11 +1,11 @@
-package iut.r5a08.ms_proximity_detection.adapters.in.kafka;
+package iut.r5a08.ms_proximity_detection.adapters.api.kafka;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-import iut.r5a08.ms_proximity_detection.domain.port.in.DetectProximityUseCase;
+import iut.r5a08.ms_proximity_detection.domain.port.api.DetectProximityUseCase;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
