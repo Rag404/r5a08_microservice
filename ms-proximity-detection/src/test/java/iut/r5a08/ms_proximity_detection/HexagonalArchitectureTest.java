@@ -6,6 +6,7 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
 class HexagonalArchitectureTest {
     private final JavaClasses classes = new ClassFileImporter()
@@ -26,6 +27,13 @@ class HexagonalArchitectureTest {
         noClasses().that().resideInAPackage("..adapters.api..")
                 .should().dependOnClassesThat()
                 .resideInAPackage("..adapters.spi..")
+                .check(classes);
+    }
+
+    @Test
+    void les_classes_des_ports_domaine_sont_des_interfaces() {
+        classes().that().resideInAPackage("..domain.port..")
+                .should().beInterfaces()
                 .check(classes);
     }
 }
