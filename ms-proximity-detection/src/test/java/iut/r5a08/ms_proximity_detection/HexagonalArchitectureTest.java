@@ -18,7 +18,7 @@ class HexagonalArchitectureTest {
         noClasses().that().resideInAPackage("..domain..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "org.springframework..", "org.apache.kafka..",
-                        "com.fasterxml.jackson..", "..adapters..")
+                        "com.fasterxml.jackson..", "tools.jackson..", "..adapters..")
                 .check(classes);
     }
 
