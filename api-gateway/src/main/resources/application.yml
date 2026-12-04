@@ -22,3 +22,8 @@ spring:
               uri: http://${MS_LOCATION_HOST:localhost}:${MS_LOCATION_PORT:8082}
               predicates:
                 - Path=/locations/**
+
+            - id: ms-proximity-detection-route
+              uri: http://${MS_PROXIMITY_DETECTION_HOST:localhost}:${MS_PROXIMITY_DETECTION_PORT:8085}
+              predicates:
+                - Path=/proximity/**

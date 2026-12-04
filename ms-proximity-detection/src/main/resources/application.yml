@@ -23,3 +23,6 @@ app:
     topics:
       location-updated: user.location.updated
       violation-detected: proximity.violation.detected
+
+server:
+  port: ${SERVER_PORT:8085}
