@@ -1,0 +1,31 @@
+@startuml
+
+package "event" {
+    class LocationUpdatedEvent
+    class ProximityViolationEvent
+}
+
+package "kafka" {
+    class LocationUpdatedListener
+    class ViolationPublisher
+}
+
+package "service" {
+    class GeoUtils
+    class LocationStore
+    class ProximityDetectionService
+    class ProximityRuleRepository
+}
+
+LocationUpdatedListener --> LocationUpdatedEvent
+LocationUpdatedListener --> ProximityDetectionService
+
+ViolationPublisher --> ProximityViolationEvent
+
+LocationStore --> LocationUpdatedEvent
+
+ProximityDetectionService --> LocationUpdatedEvent
+ProximityDetectionService --> ProximityViolationEvent
+ProximityDetectionService --> ViolationPublisher
+
+@enduml

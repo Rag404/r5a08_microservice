@@ -1,5 +1,3 @@
-## Exercice 1
-
 1. Quel problème l’architecture hexagonale cherche-t-elle à résoudre ? Donnez un exemple de code « non hexagonal » qui illustre ce problème.
 
 Elle cherche à résoudre le couplage entre le domaine et le reste de l'architecture. Contrairement à une architecture classique, le domaine n'a pas de dépendances vers les adaptateurs, ce qui permet de le tester et de le faire évoluer indépendamment. Il définit des ports (interfaces) que les adaptateurs implémentent, et le domaine ne connaît pas les détails de l'implémentation des adaptateurs.
@@ -14,7 +12,7 @@ Port : Interface exposée par le domaine pour permettre aux adaptateurs de commu
 Adaptateur : Composant qui implémente un port pour communiquer avec le domaine.
 
 
-3. Les ports ne jouent pas tous le même rôle : certains permettent à l’extérieur (un utilisateur, un autre système) de solliciter le domaine ; d’autres permettent au domaine d’accéder à ce dont il a besoin (stockage, envoi de messages). Pour chacune de ces deux sortes de ports, qui définit l’interface, qui l’implémente, qui l’appelle ? Donnez un exemple de chaque sorte, tiré de la vidéo.
+3. Les ports ne jouent pas tous le même rôle : certains permettent à l’extérieur (un utilisateur, un autre système) de solliciter le domaine, d’autres permettent au domaine d’accéder à ce dont il a besoin (stockage, envoi de messages). Pour chacune de ces deux sortes de ports, qui définit l’interface, qui l’implémente, qui l’appelle ? Donnez un exemple de chaque sorte, tiré de la vidéo.
 
 _Vocabulaire_ : selon les auteurs, ces deux sortes de ports s’appellent ports primaires et secondaires, driving et driven, ou encore API et SPI. Dans la suite de ce TP, on parle de ports primaires et secondaires.
 
@@ -42,6 +40,57 @@ Pratiques :
 
 Limites :
 - Demande plus de code pour définir toutes les interfaces, ce qui peut demander plus de temps et apporte de la complexité.
+
+
+## Partie 2
+### Exercice 1
+Nous avons choisi le microservice MS-proximity-detection pour appliquer l’architecture hexagonale.
+
+### Exercice 2
+#### 2.1. Graphe de dépendances
+
+![](graphe_dependances.png)
+
+#### 2.2. Imports des frameworks
+Spring Boot et Spring Kafka :
+```
+kafka/LocationUpdatedListener :
+   import org.springframework.kafka.annotation.KafkaListener
+   import org.springframework.stereotype.Component
+kafka/ViolationPublisher :
+   import org.springframework.beans.factory.annotation.Value
+   import org.springframework.kafka.core.KafkaTemplate
+   import org.springframework.stereotype.Component
+MsProximityDetectionApplication :
+   import org.springframework.boot.SpringApplication
+   import org.springframework.boot.autoconfigure.SpringBootApplication
+service/LocationStore :
+   import org.springframework.stereotype.Component
+service/ProximityDetectionService :
+   import org.springframework.stereotype.Service
+service/ProximityRuleRepository :
+   import org.springframework.data.redis.core.StringRedisTemplate
+   import org.springframework.stereotype.Repository
+```
+Kafka :
+```
+main/resources/application.yml:
+   key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+   value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+   key-serializer: org.apache.kafka.common.serialization.StringSerializer
+   value-serializer: org.apache.kafka.common.serialization.StringSerializer
+```
+Jackson :
+```
+kafka/LocationUpdatedListener :
+   import tools.jackson.core.JacksonException
+   import tools.jackson.databind.ObjectMapper
+kafka/ViolationPublisher :
+   import tools.jackson.databind.ObjectMapper
+```
+
+#### 2.3. Les règles métier
+Toutes les règles métier sont définies dans le package service, dans les classes `LocationStore` (gestion de la dernière localisation enregistrée) et `ProximityRuleRepository` (règles d'éloignement). Ces classes sont dépendantes de frameworks, notamment pour les annotations Spring, et les règles ne peuvent donc pas être testées sans démarrer ces frameworks.
 
 
 ## Partie 6
